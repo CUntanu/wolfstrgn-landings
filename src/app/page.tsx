@@ -1,5 +1,4 @@
 import {Collection} from "@/components/landing/collection";
-import {Newsletter} from "@/components/landing/newsletter";
 import {STORE_URL} from "@/lib/landings";
 
 
@@ -19,7 +18,6 @@ export default function Home() {
         <figure className="hero-photo"><img src="./images/aura/presencia.webp" alt="El fundador de WOLFSTRGN con la camiseta Silence the Limit" width="772" height="1150" fetchPriority="high"/></figure>
       </section>
       <Collection/>
-      <Newsletter/>
       <section className="closing"><h2>MODO ALPHA<br/><em>ACTIVADO.</em></h2>
         <p>Hoy, ¿eres WATER o POWER? Cuéntanoslo en TikTok.</p><a className="action" href="https://www.tiktok.com/@wolfstrgn">Ver WOLFSTRGN en TikTok <span aria-hidden="true">↗</span></a></section>
     </main>
