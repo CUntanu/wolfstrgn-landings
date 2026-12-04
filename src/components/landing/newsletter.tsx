@@ -1,19 +1,9 @@
 "use client";
-import {useEffect, useRef} from "react";
+import {useEffect, useRef, useState} from "react";
 
-function shopifySignupUrl(value?: string) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    const validHost = ["checkout.wolfstrgn.com", "smuvkt-u2.myshopify.com"].includes(url.hostname);
-    if (!validHost || url.protocol !== "https:" || url.port || url.username || url.password ||
-        !/^\/pages\/[a-z0-9-]+\/?$/.test(url.pathname)) return null;
-    return url.href;
-  } catch { return null; }
-}
-
-const signupUrl = shopifySignupUrl(process.env.NEXT_PUBLIC_SHOPIFY_SIGNUP_URL);
-
+// This is an explicit test entry, not a feature announcement. Shopify
+// renders the actual form exclusively in its unpublished theme preview.
+const testSignup = "https://checkout.wolfstrgn.com/pages/contacto?preview_theme_id=208835608918&view=wolfstrgn-newsletter";
 function Signup({prefix, href}: {prefix: "signup" | "popup"; href: string | null}) {
   return <>
     <div><h2 id={prefix+"-title"}>Entérate de lo próximo</h2>
@@ -21,7 +11,7 @@ function Signup({prefix, href}: {prefix: "signup" | "popup"; href: string | null
     <div>
       {href ? <>
         <a id={prefix+"-link"} className="action" href={href}>Abrir formulario de suscripción <span aria-hidden="true">→</span></a>
-        <p>Completa el formulario en Shopify y confirma la suscripción desde tu correo.</p>
+        <p>Prueba de suscripción. Usa solo el correo de prueba. Shopify todavía no ha verificado el flujo.</p>
       </> : <p>El registro por email aún no está abierto.</p>}
     </div>
   </>;
@@ -29,9 +19,15 @@ function Signup({prefix, href}: {prefix: "signup" | "popup"; href: string | null
 
 export function Newsletter() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [signupUrl, setSignupUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("prueba") === "registro-wolfstrgn") {
+      setSignupUrl(testSignup);
+    }
+  }, []);
   useEffect(() => {
     if (!signupUrl) return;
-    const key = "wolfstrgn-newsletter-shown";
+    const key = "wolfstrgn-newsletter-test-shown";
     try {
       if (sessionStorage.getItem(key)) return;
     } catch { /* The form remains available without storage. */ }
@@ -43,8 +39,9 @@ export function Newsletter() {
       try { sessionStorage.setItem(key, "1"); } catch { /* Private browsing. */ }
     }, 4500);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [signupUrl]);
 
+  if (!signupUrl) return null;
   return <>
     <section id="aviso" className="notice" aria-labelledby="signup-title"><Signup prefix="signup" href={signupUrl}/></section>
     {signupUrl && <dialog ref={dialog} className="signup-dialog" aria-labelledby="popup-title">
