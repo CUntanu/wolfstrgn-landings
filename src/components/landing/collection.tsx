@@ -24,6 +24,8 @@ export function Collection() {
   const [selected, setSelected] = useState("POWER");
   const [catalog, setCatalog] = useState<Map<string,Item> | null>(null);
   useEffect(() => {
+    const campaignDesign = new URLSearchParams(window.location.search).get("diseno")?.toUpperCase();
+    if (designs.some(d => d.name === campaignDesign)) setSelected(campaignDesign!);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     async function read() {
@@ -57,7 +59,7 @@ export function Collection() {
           <figcaption><a href={STORE_URL+"/products/"+encodeURIComponent(p.handle)}>{p.title}</a></figcaption>
         </figure>)}</div></div></div>}
     <h2>La colección <span className="brand">WOLF<span>STRGN</span></span></h2>
-    <p>El sujetador y los leggings AURA comparten diseño. La sudadera Firma y la gorra Icon son prendas independientes.</p>
+    <p>AURA de arriba abajo: sujetador y leggings a juego. Para después de entrenar, sudadera Firma y gorra Icon.</p>
     <div className="looks">{looks.map(look=>{
       const product = catalog?.get("gid://shopify/Product/"+look.id);
       if (catalog && !product) return null;

@@ -100,3 +100,6 @@ body:has(.signup-dialog[open]){overflow:hidden}
 .design-options button{min-height:44px;padding:8px 14px;border:1px solid #827356;background:transparent;color:var(--silver);font-weight:700;cursor:pointer}
 .design-options button[aria-pressed=true]{background:var(--gold);color:var(--black)}
 .design-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:960px}
+
+.signature img{width:44px;height:44px}
+.closing-signup{display:block;width:fit-content;margin:12px auto 0;padding:10px}
