@@ -86,3 +86,10 @@ button:disabled{opacity:.7;cursor:progress}
 .hero-photo{align-self:center}
 @media(min-width:900px){.looks{grid-template-columns:repeat(4,minmax(0,1fr))}.notice{grid-template-columns:1fr 1fr}.hero-photo img{height:auto;max-height:720px}}
 @media(max-width:699px){.notice .action{width:100%;justify-content:center}.hero .lead>p:not(.eyebrow){line-height:1.45}}
+
+.signup-dialog{width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid #827356;background:#242421;color:#f3f2ef;overscroll-behavior:contain}
+.signup-dialog::backdrop{background:rgb(8 9 9 / 80%)}
+.signup-dialog .notice{display:grid;grid-template-columns:1fr;padding:8px clamp(4px,2vw,16px) 16px;gap:12px;background:transparent}
+.signup-dialog h2{font-size:clamp(2rem,7vw,3rem)}
+.dismiss{display:block;margin-left:auto;min-height:44px;padding:4px 12px;border:0;background:transparent;color:var(--silver);font:inherit;cursor:pointer}
+body:has(.signup-dialog[open]){overflow:hidden}
