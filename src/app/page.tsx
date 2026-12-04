@@ -14,13 +14,13 @@ export default function Home() {
     <main id="contenido">
       <section className="hero"><div className="lead"><p className="eyebrow"><Brand/> PRESENTA</p>
         <h1>TU AURA NO<br/>SE EXPLICA.<br/><em>SE EXPRESA.</em></h1>
-        <p>Silence the Limit, en la camiseta del fundador. Descubre la colección dentro y fuera del entrenamiento.</p>
-        <a className="action" href="#aviso">QUIERO ENTERARME <span aria-hidden="true">↓</span></a></div>
+        <p>Hay días para apretar y días para cambiar el ritmo. Elige el diseño que va contigo.</p>
+        <a className="action" href="#coleccion">DESCUBRE LOS DISEÑOS <span aria-hidden="true">↓</span></a></div>
         <figure className="hero-photo"><img src="./images/aura/presencia.webp" alt="El fundador de WOLFSTRGN con la camiseta Silence the Limit" width="772" height="1150" fetchPriority="high"/></figure>
       </section>
       <Collection/>
       <Newsletter/>
-      <section className="closing"><h2>NO ES HACER RUIDO.<br/><em>ES TENER PRESENCIA.</em></h2>
+      <section className="closing"><h2>MODO ALPHA<br/><em>ACTIVADO.</em></h2>
         <a className="action" href="#aviso">Quiero enterarme <span aria-hidden="true">↑</span></a></section>
     </main>
     <footer><Brand/><address>Avenida Niebla 32, 21830 Bonares, Huelva<br/><a href="mailto:hola@wolfstrgn.com">hola@wolfstrgn.com</a><br/><a href="tel:+34624534456">+34 624 53 44 56</a></address>

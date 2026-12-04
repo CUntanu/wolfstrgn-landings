@@ -93,3 +93,10 @@ button:disabled{opacity:.7;cursor:progress}
 .signup-dialog h2{font-size:clamp(2rem,7vw,3rem)}
 .dismiss{display:block;margin-left:auto;min-height:44px;padding:4px 12px;border:0;background:transparent;color:var(--silver);font:inherit;cursor:pointer}
 body:has(.signup-dialog[open]){overflow:hidden}
+
+.design-story{margin-bottom:clamp(48px,7vw,100px)}
+.design-story h3{margin:0 0 16px;font:400 clamp(1.7rem,3vw,3rem)/1.15 var(--display),sans-serif}
+.design-options{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.design-options button{min-height:44px;padding:8px 14px;border:1px solid #827356;background:transparent;color:var(--silver);font-weight:700;cursor:pointer}
+.design-options button[aria-pressed=true]{background:var(--gold);color:var(--black)}
+.design-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:960px}
