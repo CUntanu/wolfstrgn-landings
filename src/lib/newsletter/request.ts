@@ -31,8 +31,12 @@ async function readLimited(request: Request) {
 export async function handleSignup(request: Request, options: Options) {
   try {
     const origin = request.headers.get("origin");
+    const referrer = request.headers.get("referer");
     const host = request.headers.get("host");
-    if (!origin || new URL(origin).host !== host || request.headers.get("sec-fetch-site") !== "same-origin") {
+    const site = request.headers.get("sec-fetch-site");
+    const source = origin ?? referrer;
+    if ((site && site !== "same-origin") || (source && new URL(source).host !== host) ||
+        (!source && site !== "same-origin")) {
       return json(403, "verification");
     }
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return json(415, "invalid");

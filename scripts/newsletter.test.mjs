@@ -18,6 +18,14 @@ test("valid request confirms only the confirmed provider result",async()=>{
   assert.equal(r.status,200);assert.deepEqual(await r.json(),{result:"confirmed"});
   assert.equal(r.headers.get("cache-control"),"no-store");
 });
+test("accepts same-origin browsers that omit Origin, but rejects a foreign referrer", async () => {
+  const request = send({}, {referer:"https://preview.example/"});
+  request.headers.delete("origin");
+  assert.equal((await handleSignup(request,opts)).status,200);
+  const foreign = send({}, {referer:"https://other.example/"});
+  foreign.headers.delete("origin");
+  assert.equal((await handleSignup(foreign,opts)).status,403);
+});
 test("rejects no consent, invalid emails, oversized body, bots, no config and cross-origin before touching Shopify",async()=>{
   const config={...opts,save:async()=>{assert.fail("Unexpected write");}};
   for (const [req,o,status] of [
