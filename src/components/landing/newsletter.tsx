@@ -50,7 +50,6 @@ function Signup({prefix}: {prefix: string}) {
         <span>Acepto recibir comunicaciones por email de WOLFSTRGN. He leído la <a href={STORE_URL+"/politica-de-privacidad"} target="_blank" rel="noopener noreferrer">política de privacidad</a>.</span></label>
       <button className="action" disabled={busy} type="submit">{busy ? "Enviando…" : "Quiero enterarme"}</button>
       <p className="status" role="status">{message}</p>
-      <p><a href="https://checkout.wolfstrgn.com/#contact_form">Abrir el formulario oficial de suscripción</a></p>
     </form>
   </>;
 }
