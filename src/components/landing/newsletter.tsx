@@ -1,83 +1,40 @@
 "use client";
-import {useEffect, useRef, useState, type FormEvent} from "react";
-import {NEWSLETTER_PATH} from "@/lib/newsletter/shared";
-import {STORE_URL} from "@/lib/landings";
+import {useEffect, useRef} from "react";
 
-const isStatic = process.env.NEXT_PUBLIC_NEWSLETTER_STATIC === "1";
-const failure = "No hemos podido confirmar el alta. Inténtalo más tarde.";
+function shopifySignupUrl(value?: string) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const validHost = ["checkout.wolfstrgn.com", "smuvkt-u2.myshopify.com"].includes(url.hostname);
+    if (!validHost || url.protocol !== "https:" || url.port || url.username || url.password ||
+        !/^\/pages\/[a-z0-9-]+\/?$/.test(url.pathname)) return null;
+    return url.href;
+  } catch { return null; }
+}
 
-function Signup({prefix}: {prefix: string}) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(isStatic ? "El registro no está disponible en esta versión." : "");
-  const submitted = useRef(false);
+const signupUrl = shopifySignupUrl(process.env.NEXT_PUBLIC_SHOPIFY_SIGNUP_URL);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitted.current || isStatic) return;
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    if (!navigator.onLine) {
-      setMessage("No hay conexión. Compruébala antes de volver a intentarlo.");
-      return;
-    }
-    submitted.current = true;
-    setBusy(true);
-    setMessage("Comprobando el alta…");
-    try {
-      const response = await fetch(NEWSLETTER_PATH, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          email: values.get("email"),
-          consent: values.get("consent") === "yes",
-          website: values.get("website") ?? "",
-        }),
-        redirect: "error",
-        signal: AbortSignal.timeout(30000),
-      });
-      const {result} = await response.json() as {result?: string};
-      if (response.ok && result === "confirmed") {
-        form.reset();
-        setMessage("Suscripción confirmada. ¡Gracias!");
-      } else {
-        setMessage(result === "invalid" ? "Revisa el email y marca la casilla de consentimiento."
-          : result === "verification" ? "No pudimos verificar el envío. Recarga la página y vuelve a intentarlo."
-          : result === "pending" ? "La suscripción todavía está pendiente de confirmación en Shopify."
-          : failure);
-      }
-    } catch { setMessage(failure); }
-    finally {
-      submitted.current = false;
-      setBusy(false);
-    }
-  }
-
+function Signup({prefix, href}: {prefix: "signup" | "popup"; href: string | null}) {
   return <>
     <div><h2 id={prefix+"-title"}>Entérate de lo próximo</h2>
-      <p>Déjanos tu email para recibir novedades de las colecciones <b className="brand">WOLF<span>STRGN</span></b>.</p></div>
-    <form method="post" onSubmit={submit}
-      onInvalid={() => setMessage("Revisa el email y marca la casilla de consentimiento.")}>
-      <label htmlFor={prefix+"-email"}>Tu email</label>
-      <input id={prefix+"-email"} type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} required/>
-      <div className="trap" aria-hidden="true"><label>Sitio web<input name="website" type="text" tabIndex={-1} autoComplete="off"/></label></div>
-      <label className="consent"><input type="checkbox" required name="consent" value="yes"/>
-        <span>Acepto recibir comunicaciones por email de WOLFSTRGN. He leído la <a href={STORE_URL+"/politica-de-privacidad"} target="_blank" rel="noopener noreferrer">política de privacidad</a>.</span></label>
-      <button className="action" disabled={!ready || busy || isStatic} type="submit">{busy ? "Enviando…" : "Quiero enterarme"}</button>
-      <p className="status" role="status">{message}</p>
-    </form>
+      <p>Recibe novedades de las colecciones <b className="brand">WOLF<span>STRGN</span></b>.</p></div>
+    <div>
+      {href ? <>
+        <a id={prefix+"-link"} className="action" href={href}>Abrir formulario de suscripción <span aria-hidden="true">→</span></a>
+        <p>Completa el formulario en Shopify y confirma la suscripción desde tu correo.</p>
+      </> : <p>El registro por email aún no está abierto.</p>}
+    </div>
   </>;
 }
 
 export function Newsletter() {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (isStatic) return;
+    if (!signupUrl) return;
     const key = "wolfstrgn-newsletter-shown";
     try {
       if (sessionStorage.getItem(key)) return;
-    } catch { /* Storage is optional for the form. */ }
+    } catch { /* The form remains available without storage. */ }
     const timer = window.setTimeout(() => {
       const modal = dialog.current;
       if (!modal || document.visibilityState !== "visible" || location.hash === "#aviso"
@@ -89,10 +46,10 @@ export function Newsletter() {
   }, []);
 
   return <>
-    <section id="aviso" className="notice" aria-labelledby="signup-title"><Signup prefix="signup"/></section>
-    <dialog ref={dialog} className="signup-dialog" aria-labelledby="popup-title">
+    <section id="aviso" className="notice" aria-labelledby="signup-title"><Signup prefix="signup" href={signupUrl}/></section>
+    {signupUrl && <dialog ref={dialog} className="signup-dialog" aria-labelledby="popup-title">
       <button className="dismiss" type="button" aria-label="Cerrar formulario" onClick={() => dialog.current?.close()}>Cerrar ×</button>
-      <div className="notice"><Signup prefix="popup"/></div>
-    </dialog>
+      <div className="notice"><Signup prefix="popup" href={signupUrl}/></div>
+    </dialog>}
   </>;
 }
