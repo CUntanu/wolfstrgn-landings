@@ -1,54 +1,70 @@
 "use client";
 import {useEffect, useRef, useState, type FormEvent} from "react";
+import {NEWSLETTER_PATH} from "@/lib/newsletter/shared";
 import {STORE_URL} from "@/lib/landings";
 
+const isStatic = process.env.NEXT_PUBLIC_NEWSLETTER_STATIC === "1";
+const failure = "No hemos podido confirmar el alta. Inténtalo más tarde.";
+
 function Signup({prefix}: {prefix: string}) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(isStatic ? "El registro no está disponible en esta versión." : "");
   const submitted = useRef(false);
 
-  useEffect(() => {
-    function restore() {
-      submitted.current = false;
-      setBusy(false);
-      setMessage("");
-    }
-    window.addEventListener("pageshow", restore);
-    return () => window.removeEventListener("pageshow", restore);
-  }, []);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitted.current || isStatic) return;
     const form = event.currentTarget;
     const values = new FormData(form);
-    if (submitted.current || values.get("website")) {
-      event.preventDefault();
-      return;
-    }
     if (!navigator.onLine) {
-      event.preventDefault();
       setMessage("No hay conexión. Compruébala antes de volver a intentarlo.");
       return;
     }
     submitted.current = true;
     setBusy(true);
-    setMessage("Enviando tu solicitud a Shopify…");
-    // A native navigation lets Shopify validate the request and present its own
-    // confirmation, errors or spam challenge. A local redirect is not a receipt.
+    setMessage("Comprobando el alta…");
+    try {
+      const response = await fetch(NEWSLETTER_PATH, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          email: values.get("email"),
+          consent: values.get("consent") === "yes",
+          website: values.get("website") ?? "",
+        }),
+        redirect: "error",
+        signal: AbortSignal.timeout(30000),
+      });
+      const {result} = await response.json() as {result?: string};
+      if (response.ok && result === "confirmed") {
+        form.reset();
+        setMessage("Suscripción confirmada. ¡Gracias!");
+      } else {
+        setMessage(result === "invalid" ? "Revisa el email y marca la casilla de consentimiento."
+          : result === "verification" ? "No pudimos verificar el envío. Recarga la página y vuelve a intentarlo."
+          : result === "pending" ? "La suscripción todavía está pendiente de confirmación en Shopify."
+          : failure);
+      }
+    } catch { setMessage(failure); }
+    finally {
+      submitted.current = false;
+      setBusy(false);
+    }
   }
 
   return <>
     <div><h2 id={prefix+"-title"}>Entérate de lo próximo</h2>
       <p>Déjanos tu email para recibir novedades de las colecciones <b className="brand">WOLF<span>STRGN</span></b>.</p></div>
-    <form method="post" action="https://checkout.wolfstrgn.com/contact#contact_form" onSubmit={submit}
+    <form method="post" onSubmit={submit}
       onInvalid={() => setMessage("Revisa el email y marca la casilla de consentimiento.")}>
-      <input type="hidden" name="form_type" value="customer"/>
-      <input type="hidden" name="utf8" value="✓"/>
       <label htmlFor={prefix+"-email"}>Tu email</label>
-      <input id={prefix+"-email"} type="email" name="contact[email]" autoComplete="email" inputMode="email" maxLength={254} required/>
+      <input id={prefix+"-email"} type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} required/>
       <div className="trap" aria-hidden="true"><label>Sitio web<input name="website" type="text" tabIndex={-1} autoComplete="off"/></label></div>
       <label className="consent"><input type="checkbox" required name="consent" value="yes"/>
         <span>Acepto recibir comunicaciones por email de WOLFSTRGN. He leído la <a href={STORE_URL+"/politica-de-privacidad"} target="_blank" rel="noopener noreferrer">política de privacidad</a>.</span></label>
-      <button className="action" disabled={busy} type="submit">{busy ? "Enviando…" : "Quiero enterarme"}</button>
+      <button className="action" disabled={!ready || busy || isStatic} type="submit">{busy ? "Enviando…" : "Quiero enterarme"}</button>
       <p className="status" role="status">{message}</p>
     </form>
   </>;
@@ -57,6 +73,7 @@ function Signup({prefix}: {prefix: string}) {
 export function Newsletter() {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (isStatic) return;
     const key = "wolfstrgn-newsletter-shown";
     try {
       if (sessionStorage.getItem(key)) return;

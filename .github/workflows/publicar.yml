@@ -18,9 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - name: Excluir ruta de servidor del export estático
+        run: rm src/app/api/newsletter/route.ts
       - run: npm run build
         env:
+          NEXT_PUBLIC_NEWSLETTER_STATIC: "1"
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_LAUNCH_AT: ${{ vars.NEXT_PUBLIC_LAUNCH_AT }}
       - run: touch out/.nojekyll
