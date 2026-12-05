@@ -1,19 +1,15 @@
 "use client";
 import {useEffect, useRef} from "react";
 
+const SIGNUP_URL = "https://checkout.wolfstrgn.com/pages/contacto?view=wolfstrgn-newsletter";
+
 function Signup({prefix, close}: {prefix: "signup" | "popup"; close?: () => void}) {
   return <>
     <div><h2 id={prefix+"-title"}>Entérate de lo próximo</h2>
       <p>Recibe novedades de las colecciones <b className="brand">WOLF<span>STRGN</span></b>.</p></div>
     <div>
-      <p id={prefix+"-status"}><strong>Registro aún no disponible</strong></p>
-      <fieldset disabled aria-describedby={prefix+"-status"} style={{border: 0, padding: 0, margin: "0 0 16px", minWidth: 0}}>
-        <label htmlFor={prefix+"-email"}>Tu correo electrónico</label>
-        <input id={prefix+"-email"} type="email" placeholder="correo@ejemplo.com"
-          style={{display:"block",width:"100%",maxWidth:420,padding:12,marginTop:8,background:"#181818",color:"#fff",border:"1px solid #96948a",borderRadius:4}}/>
-        <label className="consent"><input type="checkbox"/> Acepto recibir novedades de WOLFSTRGN por email.</label>
-        <button type="button" className="action" disabled>No disponible</button>
-      </fieldset>
+      <p>Completa la suscripción en nuestra tienda y confírmala por correo.</p>
+      <a id={prefix+"-subscribe"} className="action" href={SIGNUP_URL}>Solicitar suscripción <span aria-hidden="true">↗</span></a>
       <a href="#coleccion" onClick={close}>Ver la colección</a>
     </div>
   </>;
