@@ -1,72 +1,128 @@
-"use client";
-import {useEffect, useState} from "react";
-import {STORE_URL} from "@/lib/landings";
+import { STORE_URL } from "@/lib/landings";
 
-const looks = [
-  {id:"11528673952086", photo:"top-aura", name:"Sujetador deportivo de mujer WOLFSTRGN | AURA"},
-  {id:"11528703181142", photo:"aura", name:"Leggings de yoga de cintura alta WOLFSTRGN | AURA"},
-  {id:"11528754528598", photo:"firma", name:"Sudadera con capucha unisex WOLFSTRGN | Firma"},
-  {id:"11521472528726", photo:"icon", name:"Gorra premium ajustable WOLFSTRGN | Icon"},
-];
-const designs = [
-  {name:"POWER", line:"Ayer no salió. Hoy vuelvo.", ids:["11531230118230","11531229036886"]},
-  {name:"WATER", line:"Cambio el ritmo. Sigo mi camino.", ids:["11531230478678","11531226841430"]},
-  {name:"ENERGY", line:"Las ganas me pillaron entrenando.", ids:["11531229692246"]},
-  {name:"OXYGEN", line:"Respiro. Recupero mi ritmo.", ids:["11531230904662","11531226218838"]},
-];
-type Item = {id:string; handle:string; title:string; availableForSale:boolean; featuredImage:{url:string}|null;
-  priceRange:{minVariantPrice:{amount:string;currencyCode:string}}};
-const query = `query CampaignLooks($ids:[ID!]!) @inContext(country:ES, language:ES) {
-  nodes(ids:$ids){... on Product{id title handle availableForSale featuredImage{url(transform:{maxWidth:720})} priceRange{minVariantPrice{amount currencyCode}}}}
-}`;
+const pieces = [
+  {
+    "name": "Camiseta deportiva",
+    "description": "Estampado en el pecho y emblema en la espalda y la manga.",
+    "handle": "unisex-sports-jersey",
+    "views": [
+      {
+        "label": "Frente",
+        "alt": "Camiseta negra con SILENCE THE LIMIT en el pecho",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/unisex-sports-jersey-black-front-6b0f0277d8e0c.jpg?v=1796145795",
+        "width": 2000,
+        "height": 2000
+      },
+      {
+        "label": "Espalda",
+        "alt": "Espalda de la camiseta con el emblema plateado y dorado",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/unisex-sports-jersey-black-back-6b0f0277da3aa.jpg?v=1796145795",
+        "width": 2000,
+        "height": 2000
+      },
+      {
+        "label": "Manga",
+        "alt": "Vista lateral del emblema de la manga",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/unisex-sports-jersey-black-left-6b0f0277dabca.jpg?v=1796145794",
+        "width": 2000,
+        "height": 2000
+      }
+    ]
+  },
+  {
+    "name": "Sudadera oversize",
+    "description": "Emblema discreto en el pecho y estampado en la espalda.",
+    "handle": "unisex-oversized-hoodie",
+    "views": [
+      {
+        "label": "Frente",
+        "alt": "Sudadera negra con capucha y emblema en el pecho",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/unisex-relax-hoodie-black-front-6b0e7d0ab9679.jpg?v=1796111648",
+        "width": 2000,
+        "height": 2000
+      },
+      {
+        "label": "Espalda",
+        "alt": "Espalda de la sudadera con estampado SILENCE THE LIMIT",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/unisex-relax-hoodie-black-back-6b0e7d0abb63e.jpg?v=1796111649",
+        "width": 2000,
+        "height": 2000
+      }
+    ]
+  },
+  {
+    "name": "Camiseta clásica",
+    "description": "Estampado frontal SILENCE THE LIMIT.",
+    "handle": "camiseta-clasica-unisex-2",
+    "views": [
+      {
+        "label": "Frente",
+        "alt": "Camiseta clásica negra con estampado frontal",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/wolfstrgn-gray-fdb9a021.png?v=1796310600",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "label": "Espalda",
+        "alt": "Espalda lisa de la camiseta clásica negra",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/wolfstrgn-back-80258460.png?v=1796309287",
+        "width": 1024,
+        "height": 1024
+      }
+    ]
+  },
+  {
+    "name": "Sudadera sin capucha",
+    "description": "Cuello redondo y estampado frontal SILENCE THE LIMIT.",
+    "handle": "sudadera-unisex",
+    "views": [
+      {
+        "label": "Frente",
+        "alt": "Sudadera negra de cuello redondo con estampado frontal",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/wolfstrgn-sweatshirt-gray-51cf2d38.png?v=1796306796",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "label": "Espalda",
+        "alt": "Espalda lisa de la sudadera negra",
+        "url": "https://cdn.shopify.com/s/files/1/1063/0404/5398/files/wolfstrgn-back-a299a1e4.png?v=1796309286",
+        "width": 1024,
+        "height": 1024
+      }
+    ]
+  }
+] as const;
 
 export function Collection() {
-  const [selected, setSelected] = useState("POWER");
-  const [catalog, setCatalog] = useState<Map<string,Item> | null>(null);
-  useEffect(() => {
-    const campaignDesign = new URLSearchParams(window.location.search).get("diseno")?.toUpperCase();
-    if (designs.some(d => d.name === campaignDesign)) setSelected(campaignDesign!);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-    async function read() {
-      const url = new URL("https://smuvkt-u2.myshopify.com/api/2026-10/graphql.json");
-      url.searchParams.set("query", query);
-      url.searchParams.set("variables", JSON.stringify({ids:[...looks.map(p=>p.id),...designs.flatMap(d=>d.ids)].map(id=>"gid://shopify/Product/"+id)}));
-      const response = await fetch(url, {signal:controller.signal});
-      if (!response.ok) return;
-      const result = await response.json();
-      if (!result.errors && Array.isArray(result.data?.nodes)) {
-        const products = (result.data.nodes as (Item|null)[]).filter((p):p is Item => !!p);
-        setCatalog(new Map(products.map(p=>[p.id,p])));
-      }
-    }
-    read().catch(()=>{}).finally(()=>clearTimeout(timeout));
-    return () => {clearTimeout(timeout);controller.abort();};
-  }, []);
-  const available = designs.map(d => ({
-    ...d, products:d.ids.map(id=>catalog?.get("gid://shopify/Product/"+id)).filter((p):p is Item =>
-      !!p?.availableForSale && !!p.featuredImage && p.title.split("|").at(-1)?.trim() === d.name)
-  })).filter(d=>d.products.length);
-  const design = available.find(d=>d.name===selected) ?? available[0];
-  return <section className="teaser" id="coleccion">
-    {design && <div className="design-story"><p className="eyebrow">TU PODER TIENE UN DISEÑO</p>
-      <h2>¿Qué te mueve hoy?</h2>
-      <div className="design-options" role="group" aria-label="Elige tu diseño">{available.map(d=>
-        <button key={d.name} type="button" aria-pressed={d.name===design.name} onClick={()=>setSelected(d.name)}>{d.name}</button>)}</div>
-      <div aria-live="polite"><h3>{design.line}</h3>
-        <div className="design-photos">{design.products.map(p=><figure key={p.id} className="look">
-          <img width="720" height="720" loading="lazy" decoding="async" src={p.featuredImage!.url} alt={p.title}/>
-          <figcaption><a href={STORE_URL+"/products/"+encodeURIComponent(p.handle)}>{p.title}</a></figcaption>
-        </figure>)}</div></div></div>}
-    <h2>La colección <span className="brand">WOLF<span>STRGN</span></span></h2>
-    <p>AURA de arriba abajo: sujetador y leggings a juego. Para después de entrenar, sudadera Firma y gorra Icon.</p>
-    <div className="looks">{looks.map(look=>{
-      const product = catalog?.get("gid://shopify/Product/"+look.id);
-      if (catalog && !product) return null;
-      const money = product?.priceRange.minVariantPrice;
-      const name = product?.title || look.name;
-      return <figure className="look" key={look.id}><img loading="lazy" decoding="async" width="800" height="800" src={"./images/aura/"+look.photo+".webp"} alt={name}/>
-        <figcaption>{product ? <a href={STORE_URL+"/products/"+encodeURIComponent(product.handle)}>{name}</a> : name}
-        {product && money && <small>Desde {new Intl.NumberFormat("es-ES",{style:"currency",currency:money.currencyCode}).format(Number(money.amount))} · {product.availableForSale ? "Disponible" : "Agotado"}</small>}</figcaption></figure>;
-    })}</div></section>;
+  return (
+    <section className="collection wrap" id="coleccion" aria-labelledby="collection-title">
+      <div className="collection-intro">
+        <p className="kicker">PIEZAS EN LA TIENDA</p>
+        <h2 id="collection-title">Silence the Limit</h2>
+        <p>La campaña se estrena próximamente. Mientras tanto, descubre las prendas Silence the Limit que ya forman parte del catálogo de WOLFSTRGN.</p>
+      </div>
+      <div className="pieces">
+        {pieces.map((piece) => (
+          <article className="piece" key={piece.handle}>
+            <div className="piece-heading">
+              <h3>{piece.name}</h3>
+              <p>{piece.description}</p>
+            </div>
+            <div className={piece.views.length === 3 ? "views views-detail" : "views"}>
+              {piece.views.map((view) => (
+                <figure key={view.label}>
+                  <img src={view.url} alt={view.alt} width={view.width} height={view.height} loading="lazy" decoding="async" />
+                  <figcaption>{view.label}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <a className="product-link" href={STORE_URL + "/products/" + piece.handle}
+              aria-label={`Ver ${piece.name.toLowerCase()} en la tienda`}>Ver en la tienda</a>
+          </article>
+        ))}
+      </div>
+      <p className="image-note">Imágenes de catálogo. Consulta tallas y disponibilidad en cada ficha.</p>
+    </section>
+  );
 }
