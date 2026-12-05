@@ -1,0 +1,36 @@
+{% comment %}
+  Optional draft for a dedicated Shopify theme page. Do not copy the rendered
+  POST action to Vercel. Shopify must render this native form on its own store.
+{% endcomment %}
+<section aria-labelledby="wolfstrgn-newsletter-heading">
+  <h1 id="wolfstrgn-newsletter-heading">Novedades de WOLFSTRGN</h1>
+  <p>Recibe noticias sobre nuestras próximas colecciones.</p>
+  {% form 'customer', id: 'wolfstrgn-newsletter' %}
+    {% if form.posted_successfully? %}
+      <p role="status">Revisa tu correo. Si tu suscripción está pendiente, confirma el alta desde el enlace que te envíe Shopify.</p>
+    {% else %}
+      {% if form.errors %}
+        <div role="alert">
+          <p>No se pudo enviar la solicitud. Revisa tu dirección de correo e inténtalo de nuevo.</p>
+          {{ form.errors | default_errors }}
+        </div>
+      {% endif %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <p>
+        <label for="wolfstrgn-newsletter-email">Tu correo electrónico</label>
+        <input id="wolfstrgn-newsletter-email" name="contact[email]" type="email"
+          value="{{ form.email | escape }}" autocomplete="email" required maxlength="254">
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" name="wolfstrgn_marketing_consent" value="yes" required>
+          Acepto recibir comunicaciones de WOLFSTRGN por correo electrónico.
+        </label>
+        {% if shop.privacy_policy.url %}
+          <a href="{{ shop.privacy_policy.url }}">Política de privacidad</a>
+        {% endif %}
+      </p>
+      <button type="submit">Solicitar suscripción</button>
+    {% endif %}
+  {% endform %}
+</section>

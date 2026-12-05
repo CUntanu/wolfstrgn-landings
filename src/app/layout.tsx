@@ -1,72 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Anton } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const anton = Anton({
-  variable: "--font-anton",
-  weight: "400",
-  subsets: ["latin"],
-});
+const headline = localFont({src: "./fonts/anton-latin.woff2", variable: "--display", display: "swap"});
+const title = "Silence the Limit | WOLFSTRGN";
+const description = "Silence the Limit, la línea de ropa WOLFSTRGN. Descubre sus prendas y apúntate al aviso del lanzamiento.";
+const campaignPhoto = "https://go.wolfstrgn.com/images/silence-the-limit-social.jpg";
 
 export const metadata: Metadata = {
-  title: "WOLFSTRGN — Suplementación, Entrenamiento y Recuperación",
-  description:
-    "Tienda online española de suplementación (Shilajit del Himalaya, creatina), maquinaria de gimnasio y recuperación muscular. Envío en 1-3 días, devolución garantizada 30 días y 10% de descuento en tu pedido.",
-  keywords: [
-    "WOLFSTRGN",
-    "shilajit",
-    "creatina",
-    "suplementos deportivos",
-    "maquinaria gimnasio",
-    "pistola de masaje",
-    "presoterapia",
-    "recuperación muscular",
-  ],
-  authors: [{ name: "WOLFSTRGN" }],
-  icons: {
-    icon: "/images/logo-wolf.png",
-  },
-  openGraph: {
-    title: "WOLFSTRGN — Entrena como un lobo",
-    description:
-      "Suplementación, equipamiento y maquinaria para una vida activa. 10% de descuento en tu pedido.",
-    url: "https://www.wolfstrgn.com",
-    siteName: "WOLFSTRGN",
-    type: "website",
-    locale: "es_ES",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "WOLFSTRGN — Entrena como un lobo",
-    description:
-      "Suplementación, equipamiento y maquinaria para una vida activa. 10% de descuento en tu pedido.",
-  },
+  title, description,
+  alternates: { canonical: "https://go.wolfstrgn.com/" },
+  icons: {icon: {url:"./images/wolfstrgn-emblema.png", type:"image/png", sizes:"192x192"}, apple:"./images/wolfstrgn-emblema.png"},
+  openGraph: {title, description, type:"website", url:"https://go.wolfstrgn.com/", locale:"es_ES", siteName:"WOLFSTRGN",
+    images:[{url:campaignPhoto, width:1200, height:630, alt:"El fundador de WOLFSTRGN con la camiseta Silence the Limit"}]},
+  twitter: {card:"summary_large_image", title, description, images:[campaignPhoto]},
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="es" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${anton.variable} antialiased bg-background text-foreground`}
-      >
-        {children}
-        <Toaster />
-      </body>
-    </html>
-  );
+export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
+  return <html lang="es" className={headline.variable}><body>{children}</body></html>;
 }
