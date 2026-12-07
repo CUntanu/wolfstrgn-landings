@@ -1,5 +1,4 @@
 import { STORE_URL } from "@/lib/landings";
-import { getCatalogPrices } from "@/lib/catalog-prices";
 
 const pieces = [
   {
@@ -95,9 +94,7 @@ const pieces = [
   }
 ] as const;
 
-export async function Collection() {
-  const prices = await getCatalogPrices(pieces.map(({ handle }) => handle));
-  const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 2 });
+export function Collection() {
   return (
     <section className="collection wrap" id="coleccion" aria-labelledby="collection-title">
       <div className="collection-intro">
@@ -106,14 +103,11 @@ export async function Collection() {
         <p>La campaña se estrena próximamente. Mientras tanto, descubre las prendas Silence the Limit que ya forman parte del catálogo de WOLFSTRGN.</p>
       </div>
       <div className="pieces">
-        {pieces.map((piece) => {
-          const price = prices.get(piece.handle);
-          return (
+        {pieces.map((piece) => (
           <article className="piece" key={piece.handle}>
             <div className="piece-heading">
               <h3>{piece.name}</h3>
               <p>{piece.description}</p>
-              {price && <p className="piece-price">{piece.handle !== "sudadera-unisex" ? "Desde " : ""}{euros.format(price.amount)}</p>}
             </div>
             <div className={piece.views.length === 3 ? "views views-detail" : "views"}>
               {piece.views.map((view) => (
@@ -124,12 +118,11 @@ export async function Collection() {
               ))}
             </div>
             <a className="product-link" href={STORE_URL + "/products/" + piece.handle}
-              aria-label={`Ver tallas y comprar: ${piece.name.toLowerCase()}`}>Ver tallas y comprar <span aria-hidden="true">→</span></a>
+              aria-label={`Ver tallas y precio: ${piece.name.toLowerCase()}`}>Ver tallas y precio <span aria-hidden="true">→</span></a>
           </article>
-          );
-        })}
+        ))}
       </div>
-      <p className="image-note">Imágenes de catálogo. Consulta tallas y disponibilidad en cada ficha.</p>
+      <p className="image-note">Imágenes de catálogo. Consulta tallas, precio y disponibilidad en cada ficha.</p>
     </section>
   );
 }
